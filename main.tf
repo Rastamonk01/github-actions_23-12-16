@@ -12,7 +12,7 @@ terraform {
   backend "s3" {
     bucket       = "terrafromdatafileskaclass2026dec01-160928622539-us-east-1-an"
     key          = "actions_23-12-26/state"
-    region       = "us-west-1"
+    region       = "us-east-1"
     use_lockfile = true
     encrypt      = true
   }
