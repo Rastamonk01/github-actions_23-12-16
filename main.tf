@@ -8,7 +8,7 @@ terraform {
     }
   }
 
-# edit the "bucket =" and the "region =" values below to match your S3 bucket name and region
+  # edit the "bucket =" and the "region =" values below to match your S3 bucket name and region
   backend "s3" {
     bucket       = "terrafromdatafileskaclass2026dec01-160928622539-us-east-1-an"
     key          = "actions_23-12-26/state"
