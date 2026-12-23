@@ -1,23 +1,31 @@
 name: Deploy Infrastructure with Terraform 
 
+# triggers to make to the workflow run
 on:
+  # run workflow when code is pushed to the repo ( on the main branch )
   push:
     branches:
       - main
+# manually trigger workflow in github website
   workflow_dispatch:
 
+# what is github actions allowed to do the repo? (read its contents)
 permissions:
   contents: read
 
 jobs:
+  # check code and generate the execution plan
   plan:
+    # the name of the job and the OS for the runner
     name: Terraform Plan
     runs-on: ubuntu-24.04
 
     steps:
+      # copy our repo code onto the runner
       - name: Checkout
         uses: actions/checkout@v7
 
+        # set aws credentials to allow terraform to deploy resources in our AWS account
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
@@ -25,23 +33,30 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
 
+          # install terraform on the runner and set it up for use in the workflow
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: latest
 
+          # check terraform code formatting, initialize terraform, validate the code and generate the execution plan
       - name: Terraform Format Check
         run: terraform fmt -check -recursive
+
+        # initialize terraform and download the required providers and modules
 
       - name: Terraform Init
         run: terraform init -input=false
 
+        # validate .tf files
       - name: Terraform Validate
         run: terraform validate
 
+        # generate the execution plan and save it to a file called tfplan
       - name: Terraform Plan
         run: terraform plan -input=false -no-color -out=tfplan
 
+        # save artifacts (files) generated in this job to be used in the next job/runner (terraform plan and .terraform.lock.hcl)
       - name: Upload Plan
         uses: actions/upload-artifact@v7
         with:
@@ -51,9 +66,12 @@ jobs:
             .terraform.lock.hcl
           retention-days: 1
 
+          ######### Idealy Actions makes a PR for the execution plan and waits for manual approval before applying it to the infrastructure. But we are skipping that step here for simplicity. #########
+          # deploy out infrstructure using the execution plan generated in the previous job using terraform apply command
   apply:
     name: Terraform Apply
     runs-on: ubuntu-24.04
+    # don't run this job until the plan job is completed successfully
     needs: plan
 
     steps:
@@ -72,6 +90,7 @@ jobs:
         with:
           terraform_version: latest
 
+          # download the artifacts (files) generated in the previous job to be used in this job/runner (terraform plan and .terraform.lock.hcl)
       - name: Download Plan
         uses: actions/download-artifact@v7
         with:
@@ -81,5 +100,6 @@ jobs:
       - name: Terraform Init
         run: terraform init -input=false
 
+        # deploy infrastructure using the execution plan generated in the previous job using terraform apply command
       - name: Terraform Apply
         run: terraform apply -input=false -no-color tfplan

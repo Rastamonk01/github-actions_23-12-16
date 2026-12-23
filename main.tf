@@ -8,10 +8,11 @@ terraform {
     }
   }
 
+# edit the "bucket =" and the "region =" values below to match your S3 bucket name and region
   backend "s3" {
-    bucket       = "terraform-state-aaronmcd"
-    key          = "actions/state"
-    region       = "us-east-2"
+    bucket       = "terrafromdatafileskaclass2026dec01-160928622539-us-east-1-an"
+    key          = "actions_23-12-26/state"
+    region       = "us-west-1"
     use_lockfile = true
     encrypt      = true
   }
